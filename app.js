@@ -335,7 +335,7 @@ if (typeof document !== "undefined") {
       const a = result.hiddenA[j];
       node(pos, 29, a >= 0 ? "#fde4d3" : "#dbeafe", `h${j + 1}`, signed(a));
     });
-    node(outputPos, 38, "#17233b", "salida", fmt(result.probability), true);
+    node(outputPos, 38, "#17233b", "p", fmt(result.probability), true);
     svg.append(svgEl("text", { x: 62, y: 22, "text-anchor": "middle", fill: "#5d687c", "font-weight": 800, "font-size": 13 }, "ENTRADA"));
     svg.append(svgEl("text", { x: 260, y: 22, "text-anchor": "middle", fill: "#5d687c", "font-weight": 800, "font-size": 13 }, "CAPA OCULTA · tanh"));
     svg.append(svgEl("text", { x: 458, y: 22, "text-anchor": "middle", fill: "#5d687c", "font-weight": 800, "font-size": 13 }, "CLASE 1"));
@@ -391,7 +391,7 @@ if (typeof document !== "undefined") {
       <div class="inspector-row"><span>Punto inspeccionado</span><strong>x₁=${signed(testPoint.x)}, x₂=${signed(testPoint.y)}</strong></div>
       <div class="inspector-row"><span>Activaciones ocultas</span><strong>${hiddenText}</strong></div>
       <div class="inspector-row"><span>Logit de salida</span><strong>${signed(result.logit, 3)}</strong></div>
-      <div class="inspector-row"><span>Probabilidad de clase 1</span><strong>${fmt(result.probability * 100, 1)} %</strong></div>
+      <div class="inspector-row"><span>p = probabilidad estimada de clase 1</span><strong>${fmt(result.probability * 100, 1)} %</strong></div>
       <div class="inspector-row"><span>Predicción</span><strong>${result.probability >= 0.5 ? "Naranja · clase 1" : "Azul · clase 0"}</strong></div>`;
   }
   function showLastUpdate(change, learningRate) {
