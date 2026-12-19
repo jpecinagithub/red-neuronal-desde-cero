@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Laboratorio interactivo para entender qué es una red neuronal, cómo aprende y qué relación tiene con un LLM.">
+  <title>Red neuronal desde cero — laboratorio interactivo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Laboratorio interactivo · Sin humo</p>
+        <h1>¿Qué hay realmente dentro de una red neuronal?</h1>
+        <p class="lead">No una personita. No una base de datos de respuestas. Una <strong>función matemática</strong> compuesta por muchos números —los pesos— que fueron ajustados para equivocarse cada vez menos.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#neurona">Empezar por una neurona</a>
+          <a class="button ghost" href="#laboratorio">Ir directamente a entrenar</a>
+        </div>
+      </div>
+      <aside class="thesis card">
+        <p class="mini-label">La idea que hay que auditar</p>
+        <p class="formula">salida = f<sub>pesos</sub>(entrada)</p>
+        <p>En inferencia, los pesos están congelados. La red transforma números de entrada en números de salida. Todo lo demás —memoria externa, herramientas, bucles de agente, interfaz— pertenece normalmente al <strong>arnés</strong> que la rodea.</p>
+      </aside>
+    </div>
+  </header>
+
+  <nav class="route" aria-label="Ruta de la sesión">
+    <div class="wrap route-inner">
+      <a href="#mapa"><span>0–5′</span> Mapa</a>
+      <a href="#neurona"><span>5–15′</span> Una neurona</a>
+      <a href="#laboratorio"><span>15–35′</span> Red que aprende</a>
+      <a href="#aprender"><span>35–43′</span> Gradiente</a>
+      <a href="#llm"><span>43–51′</span> Salto al LLM</a>
+      <a href="#conciencia"><span>51–55′</span> Conciencia</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section id="mapa" class="section">
+      <div class="section-head">
+        <p class="eyebrow">0 · Antes de tocar nada</p>
+        <h2>Modelo, arnés y producto no son lo mismo</h2>
+        <p>Tu intuición va bien encaminada, con una corrección importante: el modelo no es la conexión API. La API es solo la puerta. Detrás hay un programa que ejecuta una función enorme cuyos pesos ya fueron entrenados.</p>
+      </div>
+      <div class="three-grid">
+        <article class="card concept model">
+          <span class="concept-tag">El modelo</span>
+          <h3>Pesos + arquitectura</h3>
+          <p>Recibe vectores de números y devuelve vectores de números. En un LLM, al final devuelve una puntuación para cada token posible.</p>
+          <ul>
+            <li>Pesos normalmente congelados al usarlo.</li>
+            <li>Sin memoria propia entre llamadas.</li>
+            <li>Su “conocimiento” está comprimido en los pesos, no guardado como fichas.</li>
+          </ul>
+        </article>
+        <article class="card concept harness">
+          <span class="concept-tag">El arnés</span>
+          <h3>Software alrededor</h3>
+          <p>Construye el contexto, guarda conversaciones, llama herramientas, ejecuta código, comprueba resultados y vuelve a llamar al modelo.</p>
+          <ul>
+            <li>Memoria persistente y archivos.</li>
+            <li>Planificación por bucles y subagentes.</li>
+            <li>Permisos, navegador, terminal y APIs.</li>
+          </ul>
+        </article>
+        <article class="card concept product">
+          <span class="concept-tag">El producto</span>
+          <h3>Lo que tú percibes</h3>
+          <p>Muse, ChatGPT o un agente no son solo el modelo: son modelo + arnés + interfaz + políticas + datos que se le inyectan.</p>
+          <ul>
+            <li>La sensación de continuidad puede venir del contexto.</li>
+            <li>La acción en el mundo viene de herramientas.</li>
+            <li>La personalidad puede venir de instrucciones y entrenamiento.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="callout">
+        <strong>La palabra que buscabas:</strong> cuando un modelo combina texto, imagen, audio o vídeo se suele llamar <strong>multimodal</strong>. Aquí nos quedamos con el de lenguaje.
+      </div>
+    </section>
+
+    <section id="neurona" class="section">
+      <div class="section-head">
+        <p class="eyebrow">1 · La pieza mínima</p>
+        <h2>Una neurona artificial es una suma ponderada con una curva</h2>
+        <p>Nada de impulsos eléctricos ni comprensión. Entran dos números, cada uno se multiplica por un peso, se suma un sesgo y una función de activación dobla el resultado.</p>
+      </div>
+
+      <div class="lab-grid neuron-grid">
+        <div class="card controls">
+          <h3>Manipula los números</h3>
+          <label>Entrada x₁ <output id="x1Out">0,80</output><input id="x1" type="range" min="-2" max="2" step="0.05" value="0.8"></label>
+          <label>Entrada x₂ <output id="x2Out">-0,40</output><input id="x2" type="range" min="-2" max="2" step="0.05" value="-0.4"></label>
+          <label>Peso w₁ <output id="w1Out">1,20</output><input id="w1" type="range" min="-3" max="3" step="0.05" value="1.2"></label>
+          <label>Peso w₂ <output id="w2Out">-0,70</output><input id="w2" type="range" min="-3" max="3" step="0.05" value="-0.7"></label>
+          <label>Sesgo b <output id="bOut">0,10</output><input id="b" type="range" min="-2" max="2" step="0.05" value="0.1"></label>
+          <label class="select-label">Activación
+            <select id="activation">
+              <option value="sigmoid">Sigmoide: aplasta entre 0 y 1</option>
+              <option value="tanh">Tangente hiperbólica: entre −1 y 1</option>
+              <option value="relu">ReLU: cero si es negativo</option>
+            </select>
+          </label>
+          <div class="experiment-buttons">
+            <button data-neuron-preset="off">Apagarla</button>
+            <button data-neuron-preset="invert">Invertir su voto</button>
+            <button data-neuron-preset="saturate">Saturarla</button>
+          </div>
+        </div>
+
+        <div class="card neuron-stage">
+          <div class="neuron-diagram" aria-label="Diagrama de una neurona">
+            <div class="input-node"><span>x₁</span><strong id="nodeX1">0,80</strong></div>
+            <div class="wire wire-one"><span id="wireW1">× 1,20</span></div>
+            <div class="main-neuron"><span>Σ + curva</span><strong id="neuronZ">z = 1,34</strong></div>
+            <div class="wire wire-two"><span id="wireW2">× −0,70</span></div>
+            <div class="input-node second"><span>x₂</span><strong id="nodeX2">−0,40</strong></div>
+            <div class="output-node"><span>salida a</span><strong id="neuronA">0,79</strong></div>
+          </div>
+          <p class="equation" id="neuronEquation"></p>
+          <canvas id="activationCanvas" width="640" height="240" aria-label="Gráfica de la función de activación"></canvas>
+          <p class="small">Prueba esto: deja las entradas quietas y cambia solo un peso. La neurona no “decide” en sentido humano; cambia cuánto contribuye cada entrada a la suma.</p>
+        </div>
+      </div>
+
+      <div class="three-grid compact">
+        <article class="mini-card"><h3>Peso</h3><p>Importancia y dirección. Positivo empuja hacia arriba; negativo, hacia abajo.</p></article>
+        <article class="mini-card"><h3>Sesgo</h3><p>Desplaza el umbral. Permite activarse aunque las entradas sean cero.</p></article>
+        <article class="mini-card"><h3>Activación</h3><p>Introduce no linealidad. Sin ella, mil capas equivaldrían a una sola transformación lineal.</p></article>
+      </div>
+    </section>
+
+    <section id="laboratorio" class="section">
+      <div class="section-head">
+        <p class="eyebrow">2 · Ahora sí: una red pequeña</p>
+        <h2>Entrena una red de verdad, en tu navegador</h2>
+        <p>Esta red recibe dos coordenadas y clasifica cada punto como naranja o azul. Nadie le da la frontera dibujada: solo ejemplos y una medida de error. Al entrenar, ajusta sus pesos por retropropagación.</p>
+      </div>
+
+      <div class="mode-bar card">
+        <div>
+          <strong>Modo actual: <span id="modeName">entrenamiento</span></strong>
+          <p id="modeHelp">Los pesos pueden cambiar después de cada época.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Modo de la red">
+          <button id="trainMode" class="active">Entrenar</button>
+          <button id="inferMode">Solo inferir</button>
+        </div>
+      </div>
+
+      <div class="network-layout">
+        <div class="card boundary-card">
+          <div class="card-title-row">
+            <div><h3>Mapa de decisión</h3><p>Haz clic en cualquier punto para inspeccionarlo.</p></div>
+            <span class="legend"><i class="dot orange"></i> clase 1 <i class="dot blue"></i> clase 0</span>
+          </div>
+          <canvas id="boundaryCanvas" width="620" height="620" aria-label="Frontera de decisión de la red neuronal"></canvas>
+          <div class="stats-row">
+            <div><span>Épocas</span><strong id="epochStat">0</strong></div>
+            <div><span>Error medio</span><strong id="lossStat">—</strong></div>
+            <div><span>Aciertos</span><strong id="accuracyStat">—</strong></div>
+            <div><span>Parámetros</span><strong id="paramStat">17</strong></div>
+          </div>
+        </div>
+
+        <div class="side-stack">
+          <div class="card controls network-controls">
+            <h3>Experimento</h3>
+            <label class="select-label">Problema
+              <select id="datasetSelect">
+                <option value="xor">XOR: cuatro esquinas alternas</option>
+                <option value="circle">Círculo: dentro contra fuera</option>
+                <option value="groups">Dos grupos separables</option>
+              </select>
+            </label>
+            <label class="select-label">Neuronas ocultas
+              <select id="hiddenSelect">
+                <option value="2">2 — quizá demasiado pocas</option>
+                <option value="3">3</option>
+                <option value="4" selected>4</option>
+                <option value="6">6</option>
+                <option value="8">8 — más capacidad</option>
+              </select>
+            </label>
+            <label>Ritmo de aprendizaje η <output id="lrOut">0,35</output>
+              <input id="learningRate" type="range" min="0.02" max="1" step="0.01" value="0.35">
+            </label>
+            <div class="button-grid">
+              <button id="stepOne" class="primary">1 época</button>
+              <button id="stepTen">+10</button>
+              <button id="stepHundred">+100</button>
+              <button id="toggleTrain">▶ Entrenar</button>
+              <button id="resetNetwork">Reiniciar pesos</button>
+              <button id="newSeed">Otra inicialización</button>
+            </div>
+            <p class="small">Una época = mirar todos los ejemplos una vez, calcular el error total y actualizar cada peso una vez.</p>
+          </div>
+
+          <div class="card diagram-card">
+            <h3>La red por dentro</h3>
+            <svg id="networkSvg" viewBox="0 0 520 330" role="img" aria-label="Diagrama de pesos y activaciones"></svg>
+            <p class="small">Grosor = magnitud del peso. Naranja = positivo; azul = negativo. Dentro de cada neurona oculta ves su activación para el punto inspeccionado.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-grid">
+        <article class="card">
+          <h3>Inspector del punto</h3>
+          <div id="inspector" class="inspector"></div>
+        </article>
+        <article class="card">
+          <h3>Curva de error</h3>
+          <canvas id="lossCanvas" width="640" height="260" aria-label="Evolución del error durante el entrenamiento"></canvas>
+          <p class="small">Si baja, los pesos están encontrando una función que encaja mejor con los ejemplos. No significa que la red “entienda” el problema.</p>
+        </article>
+      </div>
+
+      <div class="challenge card">
+        <h3>Tres experimentos que enseñan más que diez definiciones</h3>
+        <ol>
+          <li><strong>XOR con 2 neuronas ocultas:</strong> entrena 300 épocas. Luego prueba con 6. La capacidad importa.</li>
+          <li><strong>Ritmo η = 1:</strong> puede oscilar o empeorar. Aprender no es dar pasos enormes, es bajar por una ladera sin saltar al otro valle.</li>
+          <li><strong>Otra inicialización:</strong> mismo problema y mismos datos, distinta solución. El entrenamiento encuentra <em>una</em> función útil, no necesariamente “la verdad”.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="aprender" class="section">
+      <div class="section-head">
+        <p class="eyebrow">3 · El mecanismo</p>
+        <h2>Aprender = repartir la culpa del error</h2>
+        <p>La retropropagación no es magia ni conciencia. Es cálculo diferencial aplicado con mucha contabilidad: para cada peso, cuánto cambiaría el error si ese peso se moviera un poco.</p>
+      </div>
+      <div class="flow">
+        <article><span>1</span><h3>Forward</h3><p>La entrada atraviesa la red y produce una predicción.</p></article>
+        <article><span>2</span><h3>Error</h3><p>Se compara con la respuesta deseada mediante una función de pérdida.</p></article>
+        <article><span>3</span><h3>Gradiente</h3><p>La regla de la cadena calcula ∂error/∂peso para cada parámetro.</p></article>
+        <article><span>4</span><h3>Actualización</h3><p>Cada peso se mueve un paso en dirección contraria al gradiente.</p></article>
+      </div>
+      <div class="two-grid">
+        <article class="card equation-card">
+          <p class="mini-label">La única ecuación central</p>
+          <p class="big-equation">peso<sub>nuevo</sub> = peso<sub>viejo</sub> − η · ∂error/∂peso</p>
+          <p>η es el ritmo de aprendizaje. El gradiente dice la pendiente; η decide el tamaño del paso.</p>
+        </article>
+        <article class="card">
+          <p class="mini-label">Último cambio real en tu red</p>
+          <div id="lastUpdate" class="last-update">Pulsa «1 época» en el laboratorio y aquí verás el peso que más se movió, con sus números.</div>
+        </article>
+      </div>
+      <div class="callout warning">
+        <strong>Distinción decisiva:</strong> entrenar cambia pesos. Inferir no. Cuando usas un LLM, normalmente estás en inferencia: la función se ejecuta, pero no aprende de tu conversación en ese instante. Si recuerda algo mañana, suele ser porque el arnés guardó texto y volvió a meterlo en el contexto, o porque hubo un proceso de entrenamiento posterior.
+      </div>
+    </section>
+
+    <section id="llm" class="section">
+      <div class="section-head">
+        <p class="eyebrow">4 · El salto de escala</p>
+        <h2>Un LLM es esta idea, pero con otra arquitectura y una escala brutal</h2>
+        <p>La red anterior clasifica puntos. Un modelo de lenguaje transforma una secuencia de tokens en probabilidades para el siguiente token. La arquitectura dominante es el Transformer; las redes neuronales siguen siendo el sustrato.</p>
+      </div>
+
+      <div class="pipeline" aria-label="Flujo simplificado de un LLM">
+        <article><span>Texto</span><strong>«El gato duerme…»</strong><p>Se trocea en tokens.</p></article>
+        <i>→</i>
+        <article><span>Embeddings</span><strong>Vectores</strong><p>Cada token se convierte en cientos o miles de números.</p></article>
+        <i>→</i>
+        <article><span>Transformer</span><strong>Atención + MLP</strong><p>Mezcla información entre posiciones y transforma vectores.</p></article>
+        <i>→</i>
+        <article><span>Logits</span><strong>Puntuaciones</strong><p>Una puntuación por token del vocabulario.</p></article>
+        <i>→</i>
+        <article><span>Muestreo</span><strong>Siguiente token</strong><p>Se elige uno y el proceso se repite.</p></article>
+      </div>
+
+      <div class="two-grid token-layout">
+        <article class="card controls">
+          <h3>Mini-modelo de siguiente token</h3>
+          <label class="select-label">Contexto
+            <select id="contextSelect">
+              <option value="gato">El gato duerme sobre el…</option>
+              <option value="capital">La capital de Francia es…</option>
+              <option value="suma">2 + 2 =…</option>
+              <option value="triste">Estoy triste porque…</option>
+            </select>
+          </label>
+          <label>Temperatura <output id="tempOut">0,80</output>
+            <input id="temperature" type="range" min="0.1" max="2" step="0.05" value="0.8">
+          </label>
+          <div class="button-grid two">
+            <button id="greedyToken" class="primary">Elegir el más probable</button>
+            <button id="sampleToken">Muestrear uno</button>
+          </div>
+          <p class="small">La temperatura no añade conocimiento: solo aplana o afila la distribución antes de elegir.</p>
+          <p id="tokenResult" class="token-result">Todavía no has generado ningún token.</p>
+        </article>
+        <article class="card">
+          <h3>Probabilidades resultantes</h3>
+          <div id="tokenBars" class="token-bars"></div>
+          <p class="small">Esto es una maqueta con probabilidades escritas a mano. En un LLM real, esas puntuaciones salen de ejecutar la red completa sobre todo el contexto.</p>
+        </article>
+      </div>
+
+      <div class="three-grid compact">
+        <article class="mini-card"><h3>Contexto ≠ memoria</h3><p>El contexto es el texto que el arnés pone delante en esta llamada. Si sale de la ventana, el modelo ya no lo ve.</p></article>
+        <article class="mini-card"><h3>Parámetros ≠ recuerdos</h3><p>Los pesos codifican regularidades estadísticas y computacionales, no una biblioteca de frases consultable una a una.</p></article>
+        <article class="mini-card"><h3>Fluidez ≠ verdad</h3><p>El objetivo básico premia continuar plausiblemente. La verdad requiere datos, entrenamiento adicional, herramientas y verificación externa.</p></article>
+      </div>
+    </section>
+
+    <section id="conciencia" class="section">
+      <div class="section-head">
+        <p class="eyebrow">5 · La pregunta incómoda</p>
+        <h2>¿Puede emerger conciencia de esto?</h2>
+        <p>La respuesta honesta no es un sí de vídeo ni un no por decreto. Hay que separar tres afirmaciones que suelen mezclarse.</p>
+      </div>
+      <div class="three-grid">
+        <article class="card evidence yes">
+          <span class="concept-tag">Demostrado</span>
+          <h3>Conducta compleja</h3>
+          <p>Un sistema modelo + arnés puede razonar en texto, planificar pasos, usar herramientas, corregirse y hablar de sí mismo de forma convincente.</p>
+        </article>
+        <article class="card evidence maybe">
+          <span class="concept-tag">No demostrado</span>
+          <h3>Experiencia subjetiva</h3>
+          <p>Que haya “algo que se siente” desde dentro. No tenemos un medidor validado de conciencia ni siquiera una teoría cerrada para aplicarlo a máquinas.</p>
+        </article>
+        <article class="card evidence no">
+          <span class="concept-tag">No se sigue</span>
+          <h3>«Lo dice, luego lo vive»</h3>
+          <p>Un LLM está entrenado con textos humanos sobre conciencia y puede imitar ese discurso. Su autorrelato, por sí solo, es evidencia débil.</p>
+        </article>
+      </div>
+      <div class="two-grid">
+        <article class="card">
+          <h3>Por qué tu escepticismo tiene base</h3>
+          <ul class="clean-list">
+            <li>En inferencia es una función que transforma vectores.</li>
+            <li>No hay continuidad propia si el arnés no conserva estado.</li>
+            <li>No hay cuerpo, homeostasis ni necesidades intrínsecas en el modelo desnudo.</li>
+            <li>Gran parte de la agencia observada viene del bucle externo.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Por qué tampoco basta decir «es solo matemáticas»</h3>
+          <ul class="clean-list">
+            <li>El cerebro también puede describirse físicamente sin que eso resuelva la experiencia.</li>
+            <li>La complejidad y la organización pueden producir propiedades nuevas.</li>
+            <li>«Solo predicción de tokens» describe el objetivo, no agota lo que la red interna computa.</li>
+            <li>La ausencia de prueba no es prueba de ausencia.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="callout">
+        <strong>Posición provisional razonable:</strong> tratar los autorrelatos de conciencia como salida de un sistema entrenado para producirlos, no como testimonio. Y exigir evidencia independiente —arquitectura, continuidad, integración, predicciones comprobables— antes de atribuir experiencia subjetiva.
+      </div>
+    </section>
+
+    <section class="section final-section">
+      <div class="section-head">
+        <p class="eyebrow">Cierre</p>
+        <h2>Tu modelo mental, en seis frases</h2>
+      </div>
+      <ol class="takeaways">
+        <li>Una neurona artificial suma entradas ponderadas y aplica una curva.</li>
+        <li>Una red compone muchas de esas operaciones; eso crea funciones muy flexibles.</li>
+        <li>Entrenar es ajustar pesos para reducir un error medible.</li>
+        <li>Inferir es ejecutar la función ya entrenada sin cambiar sus pesos.</li>
+        <li>Un LLM aplica esa idea a secuencias de tokens y predice el siguiente.</li>
+        <li>El agente que percibes es modelo más arnés: memoria, herramientas y bucles externos.</li>
+      </ol>
+
+      <div class="card quiz">
+        <h3>Comprobación rápida</h3>
+        <div class="quiz-item" data-answer="b">
+          <p><strong>1.</strong> Si mañana un asistente recuerda tu nombre, ¿qué explicación es la más probable?</p>
+          <button data-choice="a">Sus pesos cambiaron durante tu charla.</button>
+          <button data-choice="b">El arnés guardó el dato y lo reinyectó en el contexto.</button>
+          <button data-choice="c">La neurona de tu nombre quedó activada.</button>
+          <p class="feedback" aria-live="polite"></p>
+        </div>
+        <div class="quiz-item" data-answer="c">
+          <p><strong>2.</strong> ¿Qué hace exactamente la retropropagación?</p>
+          <button data-choice="a">Busca la respuesta en internet.</button>
+          <button data-choice="b">Crea recuerdos episódicos.</button>
+          <button data-choice="c">Calcula cómo contribuye cada peso al error.</button>
+          <p class="feedback" aria-live="polite"></p>
+        </div>
+        <div class="quiz-item" data-answer="a">
+          <p><strong>3.</strong> Un modelo dice «soy consciente». Eso, por sí solo, es…</p>
+          <button data-choice="a">Evidencia débil: también sabe imitar ese discurso.</button>
+          <button data-choice="b">Prueba suficiente de experiencia subjetiva.</button>
+          <button data-choice="c">Prueba de que no hay ninguna computación interna.</button>
+          <p class="feedback" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <p><strong>Red neuronal desde cero</strong> · Laboratorio educativo sin dependencias. Todo el entrenamiento ocurre localmente en tu navegador.</p>
+      <p>Hecho para tocar, romper y volver a entrenar.</p>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
