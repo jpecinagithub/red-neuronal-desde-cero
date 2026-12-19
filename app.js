@@ -195,6 +195,16 @@ if (typeof document !== "undefined") {
     const names = { sigmoid: "sigmoide", tanh: "tanh", relu: "ReLU" };
     $("neuronEquation").textContent =
       `z = (${signed(values.x1)} × ${signed(values.w1)}) + (${signed(values.x2)} × ${signed(values.w2)}) + ${signed(values.b)} = ${signed(z)}   →   a = ${names[activation]}(z) = ${signed(a)}`;
+    if (activation === "sigmoid") {
+      $("activationDetail").textContent =
+        `Sigmoide: a = 1 / (1 + e^(−z)) = 1 / (1 + e^(${signed(-z)})) = ${signed(a, 3)}`;
+    } else if (activation === "tanh") {
+      $("activationDetail").textContent =
+        `Tanh: a = (e^z − e^(−z)) / (e^z + e^(−z)) = ${signed(a, 3)} · salida entre −1 y 1`;
+    } else {
+      $("activationDetail").textContent =
+        `ReLU: a = máx(0, z) = máx(0, ${signed(z)}) = ${signed(a, 3)} · no aplasta los valores positivos`;
+    }
     drawActivation(activation, z, a);
   }
   neuronInputs.forEach((id) => $(id).addEventListener("input", updateNeuron));

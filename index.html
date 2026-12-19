@@ -109,6 +109,7 @@
             <button data-neuron-preset="invert">Invertir su voto</button>
             <button data-neuron-preset="saturate">Saturarla</button>
           </div>
+          <p class="small">Los límites de los deslizadores son solo del laboratorio. En una red real, entradas y pesos no tienen esos topes universales, aunque se suelen escalar las entradas para que el cálculo sea estable.</p>
         </div>
 
         <div class="card neuron-stage">
@@ -121,8 +122,9 @@
             <div class="output-node"><span>salida a</span><strong id="neuronA">0,79</strong></div>
           </div>
           <p class="equation" id="neuronEquation"></p>
+          <p class="activation-detail" id="activationDetail"></p>
           <canvas id="activationCanvas" width="640" height="240" aria-label="Gráfica de la función de activación"></canvas>
-          <p class="small">Prueba esto: deja las entradas quietas y cambia solo un peso. La neurona no “decide” en sentido humano; cambia cuánto contribuye cada entrada a la suma.</p>
+          <p class="small"><strong>z no está acotada:</strong> es la puntuación bruta de la suma. La activación la transforma en <strong>a</strong>. Con la sigmoide, a queda entre 0 y 1; eso no significa automáticamente que sea un porcentaje o una probabilidad calibrada.</p>
         </div>
       </div>
 

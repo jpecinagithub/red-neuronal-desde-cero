@@ -126,8 +126,10 @@ select {
 .wire { position: absolute; left: 17%; width: 25%; height: 3px; background: var(--blue); transform-origin: left center; }
 .wire-one { top: 88px; transform: rotate(17deg); }
 .wire-two { bottom: 88px; transform: rotate(-17deg); }
-.wire span { position: absolute; left: 42%; top: -30px; background: white; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; font-weight: 800; font-size: .86rem; }
-.equation { text-align: center; font-family: Georgia, serif; font-size: clamp(1.05rem, 2.2vw, 1.45rem); background: #fff; border: 1px dashed #cbbfa7; border-radius: 16px; padding: 15px; }
+.wire span { position: absolute; left: 16%; top: -34px; z-index: 2; background: white; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; font-weight: 800; font-size: .86rem; white-space: nowrap; }
+.wire-two span { top: 10px; }
+.equation { text-align: center; font-family: Georgia, serif; font-size: clamp(1.05rem, 2.2vw, 1.45rem); background: #fff; border: 1px dashed #cbbfa7; border-radius: 16px; padding: 15px; margin-bottom: 10px; }
+.activation-detail { text-align: center; font-family: Georgia, serif; font-size: clamp(1rem, 2vw, 1.25rem); color: var(--ink); background: var(--blue-soft); border-radius: 14px; padding: 12px 15px; }
 canvas { display: block; width: 100%; height: auto; }
 .small { color: var(--muted); font-size: .93rem; }
 .mini-card { background: rgba(255,253,248,.72); border: 1px solid var(--line); border-radius: 18px; padding: 21px; }
